@@ -216,7 +216,7 @@ function loadWx(){var x=new XMLHttpRequest(),u='https://api.open-meteo.com/v1/fo
   try{var j=JSON.parse(x.responseText),c=j.current,dl=j.daily,h='<div id="wxnow">'+WX.name+' &nbsp;'+Math.round(c.temperature_2m)+WX.sym+' '+wic(c.weather_code)+'</div><div id="wxrow">',i,p;
    for(i=0;i<dl.time.length;i++){p=dl.time[i].split('-');h+='<div class="wd"><div class="dn">'+(i===0?'Today':DN[new Date(+p[0],+p[1]-1,+p[2]).getDay()])+'</div><div class="wi">'+wic(dl.weather_code[i])+'</div><div class="wt">'+Math.round(dl.temperature_2m_max[i])+'\u00B0 <span>'+Math.round(dl.temperature_2m_min[i])+'\u00B0</span></div></div>';}
    $('wx').innerHTML=h+'</div>';setTimeout(loadWx,1200000);
-  }catch(e){if(!$('wxrow'))$('wx').innerHTML='<div class="wxe">Weather unavailable</div>';setTimeout(loadWx,300000);}};
+  }catch(e){if(!$('wxrow'))$('wx').innerHTML='<div class="wxe">Weather unavailable (code '+x.status+')</div>';setTimeout(loadWx,300000);}};
  x.send();}
 loadWx();
 tick();setInterval(tick,500);
