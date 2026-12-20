@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<title>Zmanim Clock</title>
+<meta name="claude:search" content="A full-screen digital clock display with a huge clock, the Gregorian and Hebrew date, weekly parsha, five key zmanim (alos, talis, netz, shkia, Rabbeinu Tam), candle lighting, Daf Yomi and a Brooklyn weather forecast. Built to run all day on an old iPad. Looks like a dark wooden wall display.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
+<style>
+html,body{margin:0;height:100%;background:#0078d7;color:#ffffff;font-family:"Times New Roman",Georgia,"David","Frank Ruehl CLM",serif;overflow:hidden;-webkit-user-select:none;-webkit-text-size-adjust:none}
+body{background:#0078d7;background-image:none}
+#app{position:absolute;top:0;left:0;right:0;bottom:0;padding:1rem;box-sizing:border-box;-webkit-box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.panel{border:1px solid rgba(255,255,255,.4);border-radius:.4rem;background:rgba(0,0,0,.12);box-sizing:border-box;-webkit-box-sizing:border-box}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
+#head{padding:.8rem 1.4rem;margin-bottom:.9rem}
+.c3{-webkit-flex:1;flex:1;text-align:center}
+.l{text-align:left}.r{text-align:right}
+#greg{font-size:2rem;font-weight:bold}
+#hdate{font-size:2.1rem;font-weight:bold;direction:rtl}
+#dow{font-size:1.7rem;font-weight:bold;direction:rtl}
+#hol{font-size:2.1rem;font-weight:bold;direction:rtl;margin-top:.2rem;min-height:2.4rem}
+.sub{font-size:1.15rem;color:#d3e9fb;direction:rtl;margin-top:.5rem}
+#mid{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;min-height:0;margin-bottom:.9rem}
+#clockbox{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#clock{white-space:nowrap;text-align:center;text-shadow:0 0 .8rem rgba(255,255,255,.3);color:#ffffff}
+#clock .d{display:inline-block;width:.6em;text-align:center}
+#clock .c{display:inline-block;width:.3em;text-align:center;position:relative;top:-.06em}
+#hm{display:inline-block;font-size:13.5rem;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:200;line-height:1}
+#sec{display:inline-block;font-size:6rem;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:200;color:#eaf4fd;margin:0 0 0 1rem;line-height:1}
+#ampm{font-size:1.8rem;color:#d3e9fb;margin-top:.2rem;letter-spacing:.2rem}
+#foot{padding:.9rem 1.2rem;text-align:center;direction:rtl;font-size:1.5rem;color:#eaf4fd;min-height:1.6rem}
+#wx{margin-top:.6rem;text-align:center;color:#eaf4fd;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;min-height:5rem}
+#wxnow{font-size:1.5rem;margin-bottom:.6rem;color:#ffffff}
+#wxrow{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center}
+.wd{width:4.6rem;padding:.3rem 0;border-left:1px solid rgba(255,255,255,.4)}
+.wd:first-child{border-left:0}
+.wd .dn{font-size:1rem;color:#d3e9fb}
+.wd .wi{font-size:1.7rem;line-height:1.3}
+.wd .wt{font-size:1.05rem}
+.wd .wt span{color:#c4e0f8}
+.wxe{font-size:1rem;color:#d3e9fb}
+#zbar{direction:rtl;display:-webkit-flex;display:flex;-webkit-justify-content:space-around;justify-content:space-around;padding:.6rem .5rem;margin-bottom:.9rem}
+.zc{text-align:center;-webkit-flex:1;flex:1;border-left:1px solid rgba(255,255,255,.4)}
+.zc:last-child{border-left:0}
+.zn{font-size:1.25rem;color:#d3e9fb}
+.zt{font-size:1.9rem;direction:ltr;color:#ffffff;margin-top:.15rem}
+.zc.next .zt,.zc.next .zn{color:#ffe27a}
+@media (orientation:portrait){
+ #mid{-webkit-flex-direction:column;flex-direction:column}
+ #clockbox{-webkit-order:-1;order:-1;margin-bottom:.8rem;-webkit-flex:0 0 auto;flex:0 0 auto;padding:1rem 0}
+ #head .row{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="head" class="panel">
+  <div class="row"><div class="c3 l" id="greg"></div><div class="c3"><div id="dow"></div></div><div class="c3 r" id="hdate"></div></div>
+  <div id="hol" style="text-align:center"></div>
+  <div class="row sub"><div class="c3 l" id="motzei" style="direction:rtl;text-align:left"></div><div class="c3" id="parsha"></div><div class="c3 r" id="candles" style="direction:rtl;text-align:right"></div></div>
+ </div>
+ <div id="mid">
+  <div id="clockbox"><div id="clock"><div id="hm"></div><div id="sec"></div><div id="ampm"></div></div><div id="wx"></div></div>
+ </div>
+ <div id="zbar" class="panel"></div>
+ <div id="foot" class="panel"></div>
+</div>
+<script>
+(function(){
+// ===== SETTINGS: change these to suit your location / minhag =====
+var CFG={lat:40.7128,lon:-74.0060,   // New York City
+ candle:18,      // minutes before sunset for candle lighting
+ alos:72,        // alos hashachar: fixed minutes before sunrise (also MGA day start)
+ rt:72,          // Rabbeinu Tam: minutes after sunset
+ tzeis:45,       // tzeis hakochavim: minutes after sunset
+ misheyakir:10.2 // degrees below horizon for talis & tefillin
+};
+var RAD=Math.PI/180,MIN=60000;
+function pad(n){return n<10?'0'+n:''+n;}
+function hms(ms,s){ms=Math.round(ms/1000)*1000;var d=new Date(ms),h=d.getHours()%12||12;return h+':'+pad(d.getMinutes())+(s===false?'':':'+pad(d.getSeconds()));}
+// ---- sun ----
+function sunEvt(y,m,d,zen,rise){var base=Date.UTC(y,m,d),jd=base/86400000+2440587.5,min=720,i;
+ for(i=0;i<4;i++){var jc=(jd+min/1440-2451545)/36525;
+  var l0=(280.46646+jc*(36000.76983+jc*0.0003032))%360,mm=357.52911+jc*(35999.05029-0.0001537*jc),e=0.016708634-jc*(0.000042037+0.0000001267*jc);
+  var c=Math.sin(mm*RAD)*(1.914602-jc*(0.004817+0.000014*jc))+Math.sin(2*mm*RAD)*(0.019993-0.000101*jc)+Math.sin(3*mm*RAD)*0.000289;
+  var om=125.04-1934.136*jc,lam=l0+c-0.00569-0.00478*Math.sin(om*RAD);
+  var sec=21.448-jc*(46.815+jc*(0.00059-jc*0.001813)),obl=23+(26+sec/60)/60+0.00256*Math.cos(om*RAD);
+  var dec=Math.asin(Math.sin(obl*RAD)*Math.sin(lam*RAD))/RAD,y2=Math.tan(obl*RAD/2);y2*=y2;
+  var eq=4*(y2*Math.sin(2*l0*RAD)-2*e*Math.sin(mm*RAD)+4*e*y2*Math.sin(mm*RAD)*Math.cos(2*l0*RAD)-0.5*y2*y2*Math.sin(4*l0*RAD)-1.25*e*e*Math.sin(2*mm*RAD))/RAD;
+  var ha=Math.acos(Math.cos(zen*RAD)/(Math.cos(CFG.lat*RAD)*Math.cos(dec*RAD))-Math.tan(CFG.lat*RAD)*Math.tan(dec*RAD))/RAD;
+  min=720-4*(CFG.lon+(rise?ha:-ha))-eq;}
+ return base+min*MIN;}
+function zmanim(y,m,d){var sr=sunEvt(y,m,d,90.833,true),ss=sunEvt(y,m,d,90.833,false),sh=(ss-sr)/12,
+ alos=sr-CFG.alos*MIN,rt=ss+CFG.rt*MIN,mga=(rt-alos)/12,noon=(sr+ss)/2;
+ return {alos:alos,tallis:sunEvt(y,m,d,90+CFG.misheyakir,true),netz:sr,shmaMGA:alos+3*mga,shmaGRA:sr+3*sh,tefMGA:alos+4*mga,tefGRA:sr+4*sh,
+  chatzos:noon,minGed:noon+30*MIN,minKet:sr+9.5*sh,plag:sr+10.75*sh,shkia:ss,tzeis:ss+CFG.tzeis*MIN,rt:rt,sr:sr,ss:ss};}
+// ---- hebrew calendar ----
+function rdOf(y,m,d){return Math.floor(Date.UTC(y,m,d)/86400000)+719163;}
+function elapsed(y){var m=Math.floor((235*y-234)/19),p=12084+13753*m,d=m*29+Math.floor(p/25920);if((3*(d+1))%7<3)d++;return d;}
+function delay(y){var a=elapsed(y-1),b=elapsed(y),c=elapsed(y+1);if(c-b===356)return 2;if(b-a===382)return 1;return 0;}
+function rh(y){return -1373427+elapsed(y)+delay(y);}
+function isLeap(y){return (7*y+1)%19<7;}
+function months(y){var L=rh(y+1)-rh(y),a=[['תשרי',30],['חשון',L%10===5?30:29],['כסלו',L%10===3?29:30],['טבת',29],['שבט',30]];
+ if(isLeap(y)){a.push(['אדר א׳',30],['אדר ב׳',29]);}else a.push(['אדר',29]);
+ a.push(['ניסן',30],['אייר',29],['סיון',30],['תמוז',29],['אב',30],['אלול',29]);return a;}
+function fromRD(rd){var y=Math.floor((rd+1373427)/365.2468)+1;while(rh(y)>rd)y--;while(rh(y+1)<=rd)y++;
+ var n=rd-rh(y),ms=months(y),i=0;while(n>=ms[i][1]){n-=ms[i][1];i++;}
+ return {y:y,mn:ms[i][0],d:n+1,ms:ms,leap:isLeap(y)};}
+function heb(n){var v=[400,300,200,100,90,80,70,60,50,40,30,20,10,9,8,7,6,5,4,3,2,1],c='תשרקצפעסנמלכיטחזוהדגבא'.split(''),s='',i;
+ while(n>0){if(n===15){s+='טו';break;}if(n===16){s+='טז';break;}for(i=0;i<v.length;i++){if(v[i]<=n){s+=c[i];n-=v[i];break;}}}
+ return s.length<2?s+'׳':s.slice(0,-1)+'״'+s.slice(-1);}
+function pesachRD(y){var ms=months(y),r=rh(y),i=0;while(ms[i][0]!=='ניסן'){r+=ms[i][1];i++;}return r+14;}
+// ---- day info ----
+var SKIPT=['ראש השנה','סוכות','שמיני עצרת','שמחת תורה','פורים','שושן פורים','פורים קטן','ט״ו בשבט','ט״ו באב','שבועות','תשעה באב','יום כיפור','הושענא רבה','חול המועד סוכות','חול המועד פסח','פסח','ל״ג בעומר'];
+function dayInfo(hrd){var h=fromRD(hrd),y=h.y,ms=h.ms,mn=h.mn,d=h.d,t='',tags=[],yy=false,han=false,skip=false;
+ var ch=hrd-(rh(y)+ms[0][1]+ms[1][1]+24)+1;
+ if(ch>=1&&ch<=8){tags.push(heb(ch)+' דחנוכה');han=true;skip=true;}
+ if(mn==='תשרי'){if(d<=2)t='ראש השנה';else if(d===3)t='צום גדליה';else if(d===10)t='יום כיפור';else if(d===15||d===16)t='סוכות';else if(d>=17&&d<=20)t='חול המועד סוכות';else if(d===21)t='הושענא רבה';else if(d===22)t='שמיני עצרת';else if(d===23)t='שמחת תורה';}
+ else if(mn==='טבת'&&d===10)t='עשרה בטבת';
+ else if(mn==='שבט'&&d===15)t='ט״ו בשבט';
+ else if(mn==='אדר א׳'&&d===14)t='פורים קטן';
+ else if(mn==='אדר'||mn==='אדר ב׳'){if(d===13)t='תענית אסתר';else if(d===14)t='פורים';else if(d===15)t='שושן פורים';}
+ else if(mn==='ניסן'){if(d===15||d===16||d>=21&&d<=22)t='פסח';else if(d>=17&&d<=20)t='חול המועד פסח';}
+ else if(mn==='אייר'&&d===18)t='ל״ג בעומר';
+ else if(mn==='סיון'&&(d===6||d===7))t='שבועות';
+ else if(mn==='תמוז'&&d===17)t='שבעה עשר בתמוז';
+ else if(mn==='אב'){if(d===9)t='תשעה באב';else if(d===15)t='ט״ו באב';}
+ var rc=(d===1&&mn!=='תשרי')||d===30;
+ if(t)tags.push(t);if(rc){tags.push('ר״ח');skip=true;yy=true;}
+ if(mn==='תשרי'&&(d<=2||d>=15))yy=true;if(mn==='ניסן'&&d>=15&&d<=22)yy=true;if(mn==='סיון'&&(d===6||d===7))yy=true;
+ for(var i=0;i<SKIPT.length;i++)if(t===SKIPT[i])skip=true;
+ if(mn==='ניסן'||(mn==='סיון'&&d<=12)||hrd%7===6)skip=true;
+ var al=han||t==='פורים';
+ var gy=new Date((rh(y)-719163)*86400000).getUTCFullYear(),ts=rdOf(gy,11,((gy+1)%4===0)?6:5),pr=pesachRD(y);
+ var geshem=(hrd>=rh(y)+21&&hrd<pr)?'מוריד הגשם':'מוריד הטל';
+ var tal=(hrd>=ts&&hrd<pr)?'ותן טל ומטר':'ותן ברכה';
+ return {h:h,tags:tags,yy:yy,al:al,skip:skip,geshem:geshem,tal:tal};}
+// ---- parsha ----
+var PN='בראשית נח לך-לך וירא חיי-שרה תולדות ויצא וישלח וישב מקץ ויגש ויחי שמות וארא בא בשלח יתרו משפטים תרומה תצוה כי-תשא ויקהל פקודי ויקרא צו שמיני תזריע מצורע אחרי-מות קדושים אמור בהר בחוקותי במדבר נשא בהעלותך שלח קרח חקת בלק פינחס מטות מסעי דברים ואתחנן עקב ראה שפטים כי-תצא כי-תבוא נצבים'.split(' ');
+function pn(i){return PN[i].replace('-',' ');}
+function skipSat(h){return (h.mn==='ניסן'&&h.d>=15&&h.d<=22)||(h.mn==='סיון'&&(h.d===6||h.d===7));}
+function satName(h){var mn=h.mn,d=h.d;
+ if(mn==='ניסן'){return (d>=17&&d<=20)?'שבת חול המועד פסח':'שבת פסח';}
+ if(mn==='סיון')return 'שבת שבועות';return '';}
+function special(h,pname,satRD){var mn=h.mn,d=h.d,s=[];var ch=satRD-(rh(h.y)+h.ms[0][1]+h.ms[1][1]+24)+1;
+ if(ch>=1&&ch<=8)s.push(ch===8?'זאת חנוכה':'שבת חנוכה');
+ if(mn==='ניסן'&&d>=8&&d<=14)s.push('שבת הגדול');
+ if(pname==='דברים')s.push('חזון');if(pname==='ואתחנן')s.push('נחמו');if(pname==='בשלח')s.push('שירה');
+ if(mn==='אדר'||mn==='אדר ב׳'){if(d>=7&&d<=13)s.push('זכור');else if(d>=17&&d<=23)s.push('פרה');else if(d>=24||d===1)s.push('החודש');}
+ if((mn==='שבט'&&d>=24&&!h.leap)||(mn==='אדר א׳'&&d>=24)||((mn==='אדר'||mn==='אדר ב׳')&&d===1))s.push('שקלים');
+ if(mn==='ניסן'&&d===1&&s.indexOf('החודש')<0)s.push('החודש');
+ return s.join(' ');}
+function parsha(satRD){var h=fromRD(satRD),y=h.y,mn=h.mn,d=h.d,sn=skipSat(h)?satName(h):'';if(sn)return sn;
+ var b=rh(y)+23;while(b%7!==6)b++;
+ if(satRD<b){if(d<=2)return 'ראש השנה';if(d>=3&&d<=9)return 'פרשת '+(([1,2].indexOf(rh(y)%7)>=0)?'וילך':'האזינו')+' שבת שובה';
+  if(d===10)return 'יום כיפור';if(d<=14)return 'פרשת האזינו';if(d<=16)return 'סוכות';if(d<=21)return 'שבת חול המועד סוכות';return 'שמיני עצרת / שמחת תורה';}
+ var end=rh(y+1),slots=[],r,k;
+ for(r=b;r<end;r+=7)if(!skipSat(fromRD(r)))slots.push(r);
+ var need=Math.max(0,Math.min(6,51-slots.length)),combos=(h.leap?[41,38]:[41,31,28,26,21,38]).slice(0,need);
+ k=slots.indexOf(satRD);if(k<0)return '';
+ var p=0,i;for(i=0;i<k;i++)p+=combos.indexOf(p)>=0?2:1;
+ var name,first=p;
+ if(combos.indexOf(p)>=0)name=pn(p)+'־'+pn(p+1);
+ else if(p===50)name=([1,2].indexOf(rh(y+1)%7)>=0)?'נצבים':'נצבים־וילך';
+ else name=pn(p);
+ var sp=special(h,pn(p),satRD);return 'פרשת '+name+(sp?' '+sp:'');}
+// ---- daf yomi ----
+var DAF=[['ברכות',2,63],['שבת',2,156],['עירובין',2,104],['פסחים',2,120],['שקלים',2,21],['יומא',2,87],['סוכה',2,55],['ביצה',2,39],['ראש השנה',2,34],['תענית',2,30],['מגילה',2,31],['מועד קטן',2,28],['חגיגה',2,26],['יבמות',2,121],['כתובות',2,111],['נדרים',2,90],['נזיר',2,65],['סוטה',2,48],['גיטין',2,89],['קידושין',2,81],['בבא קמא',2,118],['בבא מציעא',2,118],['בבא בתרא',2,175],['סנהדרין',2,112],['מכות',2,23],['שבועות',2,48],['עבודה זרה',2,75],['הוריות',2,13],['זבחים',2,119],['מנחות',2,109],['חולין',2,141],['בכורות',2,60],['ערכין',2,33],['תמורה',2,33],['כריתות',2,27],['מעילה',2,21],['קנים',23,3],['תמיד',26,8],['מידות',34,4],['נדה',2,72]];
+function daf(rd){var n=((rd-rdOf(2020,0,5))%2711+2711)%2711,i;for(i=0;i<DAF.length;i++){if(n<DAF[i][2])return DAF[i][0]+' '+heb(DAF[i][1]+n);n-=DAF[i][2];}return '';}
+var G=(typeof window!=='undefined')?window:global;G.ZM={fromRD:fromRD,heb:heb,rdOf:rdOf,parsha:parsha,daf:daf,rh:rh,dayInfo:dayInfo,zmanim:zmanim,CFG:CFG};
+if(typeof document==='undefined')return;
+// ===== display =====
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת קודש'];
+var ZS=[['עלות השחר','alos'],['טלית ותפילין','tallis'],['הנץ החמה','netz'],['שקיעה','shkia'],['רבינו תם','rt']];
+function $(i){return document.getElementById(i);}
+var state={key:'',z:null,els:[]};
+function ymd(rd){var d=new Date((rd-719163)*86400000);return [d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()];}
+function build(now){var y=now.getFullYear(),m=now.getMonth(),d=now.getDate(),z=zmanim(y,m,d),after=now.getTime()>=z.ss,rd=rdOf(y,m,d),hrd=after?rd+1:rd;
+ state.z=z;state.after=after;state.key=y+'-'+m+'-'+d+'-'+after;state.els=[];
+ var inf=dayInfo(hrd),h=inf.h;
+ $('greg').textContent=MON[m]+' '+d+', '+y;
+ $('hdate').textContent=heb(h.d)+' '+h.mn+' '+heb(h.y%1000);
+ var wd=hrd%7;$('dow').textContent=(wd===6?'':'יום ')+DOW[wd];
+ $('hol').innerHTML=inf.tags.join(' ')||'&nbsp;';
+ var sat=hrd+((6-wd)+7)%7,fy=ymd(sat-1),sy=ymd(sat),
+  cl=sunEvt(fy[0],fy[1],fy[2],90.833,false)-CFG.candle*MIN,mz=sunEvt(sy[0],sy[1],sy[2],90.833,false)+CFG.rt*MIN;
+ $('parsha').textContent=parsha(sat);
+ $('candles').textContent='הדלקת נרות '+hms(Math.floor(cl/MIN)*MIN,false);
+ $('motzei').textContent='מוצ״ש ר״ת '+hms(Math.ceil(mz/MIN)*MIN,false);
+ var zh='';for(var j=0;j<ZS.length;j++)zh+='<div class="zc" id="z_'+ZS[j][1]+'"><div class="zn">'+ZS[j][0]+'</div><div class="zt">'+hms(z[ZS[j][1]],false)+'</div></div>';$('zbar').innerHTML=zh;
+ var f=[inf.geshem,inf.tal];if(inf.yy)f.push('יעלה ויבא');if(inf.al)f.push('על הניסים');if(inf.skip)f.push('א״א תחנון');f.push('הדף היומי: '+daf(rd));
+ $('foot').textContent=f.join('  •  ');
+ state.keys=[];for(var i=0;i<ZS.length;i++)state.keys.push(ZS[i][1]);}
+function digits(s){var o='';for(var i=0;i<s.length;i++)o+=s.charAt(i)===':'?'<span class="c">:</span>':'<span class="d">'+s.charAt(i)+'</span>';return o;}
+var lastNext='';
+function tick(){var now=new Date(),t=now.getTime(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate(),z=state.z;
+ var kk=y+'-'+m+'-'+d;if(!z||state.key.indexOf(kk)!==0||(t>=z.ss)!==state.after)build(now);z=state.z;
+ var h=now.getHours();$('hm').innerHTML=digits((h%12||12)+':'+pad(now.getMinutes()));$('sec').innerHTML=digits(pad(now.getSeconds()));$('ampm').textContent=h<12?'AM':'PM';
+ var nx='',best=1e15,i,k;for(i=0;i<state.keys.length;i++){k=state.keys[i];if(z[k]>t&&z[k]<best){best=z[k];nx=k;}}
+ if(nx!==lastNext){for(i=0;i<state.keys.length;i++){var e=$('z_'+state.keys[i]);if(e)e.className='zc'+(state.keys[i]===nx?' next':'');}lastNext=nx;}}
+function fit(){var w=window.innerWidth,hh=window.innerHeight,land=w>hh,s=land?Math.min(w/62,hh/46):Math.min(w/40,hh/62);document.documentElement.style.fontSize=Math.max(8,s)+'px';}
+fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300);});
+document.addEventListener('touchmove',function(e){e.preventDefault();},false);
+// ---- weather (Open-Meteo, free, no key). Change place/units here ----
+var WX={name:'Brooklyn',lat:40.6782,lon:-73.9442,unit:'fahrenheit',sym:'\u00B0F'};
+function wic(c){if(c===0)return '\u2600\uFE0F';if(c<=2)return '\u26C5';if(c===3)return '\u2601\uFE0F';if(c===45||c===48)return '\uD83C\uDF2B';if(c>=51&&c<=67)return '\uD83C\uDF27';if(c>=71&&c<=77||c===85||c===86)return '\u2744\uFE0F';if(c>=80&&c<=82)return '\uD83C\uDF26';if(c>=95)return '\u26C8';return '\u2601\uFE0F';}
+var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function get(u,ok,bad){var x=new XMLHttpRequest();x.open('GET',u,true);x.timeout=20000;x.onreadystatechange=function(){if(x.readyState!==4)return;if(x.status!==200){bad(x.status);return;}try{ok(JSON.parse(x.responseText));}catch(e){bad('parse');}};try{x.send();}catch(e){bad('send');}}
+function nic(t){t=t.toLowerCase();if(/thunder/.test(t))return '\u26C8';if(/snow|flurr|sleet|ice/.test(t))return '\u2744\uFE0F';if(/rain|shower|drizzle/.test(t))return '\uD83C\uDF27';if(/fog|haze|mist/.test(t))return '\uD83C\uDF2B';if(/partly|mostly sunny|few clouds/.test(t))return '\u26C5';if(/cloud|overcast/.test(t))return '\u2601\uFE0F';return '\u2600\uFE0F';}
+function showWx(cur,days){var h='<div id="wxnow">'+WX.name+' &nbsp;'+cur[0]+WX.sym+' '+cur[1]+'</div><div id="wxrow">',i;
+ for(i=0;i<days.length;i++)h+='<div class="wd"><div class="dn">'+days[i].n+'</div><div class="wi">'+days[i].i+'</div><div class="wt">'+days[i].hi+'\u00B0 <span>'+days[i].lo+'\u00B0</span></div></div>';
+ $('wx').innerHTML=h+'</div>';setTimeout(loadWx,1200000);}
+function nws(err1){var base='https://api.weather.gov/';
+ get(base+'points/'+WX.lat+','+WX.lon,function(j){get(j.properties.forecast,function(k){get(j.properties.forecastHourly,function(m){
+  var P=k.properties.periods,D={},order=[],i,p,dt;
+  for(i=0;i<P.length;i++){p=P[i];dt=p.startTime.substr(0,10);if(!D[dt]){D[dt]={hi:'\u2013',lo:'\u2013',i:nic(p.shortForecast)};order.push(dt);}
+   if(p.isDaytime){D[dt].hi=p.temperature;D[dt].i=nic(p.shortForecast);}else D[dt].lo=p.temperature;}
+  var days=[];for(i=0;i<order.length&&i<5;i++){var q=order[i].split('-');D[order[i]].n=i===0?'Today':DN[new Date(+q[0],+q[1]-1,+q[2]).getDay()];days.push(D[order[i]]);}
+  var c=m.properties.periods[0];showWx([c.temperature,nic(c.shortForecast)],days);
+ },function(e){fail(err1,e);});},function(e){fail(err1,e);});},function(e){fail(err1,e);});}
+function fail(a,b){$('wx').innerHTML='<div class="wxe">Weather unavailable (codes '+a+' / '+b+')</div>';setTimeout(loadWx,300000);}
+function omShow(j){var dl=j.daily,days=[],i,p;for(i=0;i<dl.time.length;i++){p=dl.time[i].split('-');days.push({n:i===0?'Today':DN[new Date(+p[0],+p[1]-1,+p[2]).getDay()],i:wic(dl.weather_code[i]),hi:Math.round(dl.temperature_2m_max[i]),lo:Math.round(dl.temperature_2m_min[i])});}
+ showWx([Math.round(j.current.temperature_2m),wic(j.current.weather_code)],days);}
+function loadWx(){var u='https://api.open-meteo.com/v1/forecast?latitude='+WX.lat+'&longitude='+WX.lon+'&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit='+WX.unit+'&timezone=auto&forecast_days=5';
+ // 1) weather.json from the same website (kept fresh by a GitHub Action), 2) Open-Meteo directly, 3) US National Weather Service
+ get('weather.json?t='+(new Date().getTime()),omShow,function(){get(u,omShow,function(e){nws(e);});});}
+loadWx();
+tick();setInterval(tick,500);
+})();
+</script>
+</body>
+</html>
