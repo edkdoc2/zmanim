@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="format-detection" content="telephone=no">
 <style>
-html,body{margin:0;height:100%;background:#16130f;color:#e8e0d0;font-family:"Times New Roman",Georgia,"David","Frank Ruehl CLM",serif;overflow:hidden;-webkit-user-select:none;-webkit-text-size-adjust:none}
-body{background:#16130f;background-image:-webkit-repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0,rgba(255,255,255,.012) 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 5px)}
+html,body{margin:0;height:100%;background:#0078d7;color:#ffffff;font-family:"Times New Roman",Georgia,"David","Frank Ruehl CLM",serif;overflow:hidden;-webkit-user-select:none;-webkit-text-size-adjust:none}
+body{background:#0078d7;background-image:none}
 #app{position:absolute;top:0;left:0;right:0;bottom:0;padding:1rem;box-sizing:border-box;-webkit-box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
-.panel{border:1px solid #3b352d;border-radius:.4rem;background:rgba(0,0,0,.28);box-sizing:border-box;-webkit-box-sizing:border-box}
+.panel{border:1px solid rgba(255,255,255,.4);border-radius:.4rem;background:rgba(0,0,0,.12);box-sizing:border-box;-webkit-box-sizing:border-box}
 .row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
 #head{padding:.8rem 1.4rem;margin-bottom:.9rem}
 .c3{-webkit-flex:1;flex:1;text-align:center}
@@ -21,32 +21,32 @@ body{background:#16130f;background-image:-webkit-repeating-linear-gradient(90deg
 #hdate{font-size:2.1rem;font-weight:bold;direction:rtl}
 #dow{font-size:1.7rem;font-weight:bold;direction:rtl}
 #hol{font-size:2.1rem;font-weight:bold;direction:rtl;margin-top:.2rem;min-height:2.4rem}
-.sub{font-size:1.15rem;color:#a99f8c;direction:rtl;margin-top:.5rem}
+.sub{font-size:1.15rem;color:#d3e9fb;direction:rtl;margin-top:.5rem}
 #mid{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;min-height:0;margin-bottom:.9rem}
 #clockbox{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
-#clock{white-space:nowrap;text-align:center;text-shadow:0 0 .8rem rgba(255,240,210,.45);color:#f5eedd}
+#clock{white-space:nowrap;text-align:center;text-shadow:0 0 .8rem rgba(255,255,255,.3);color:#ffffff}
 #clock .d{display:inline-block;width:.6em;text-align:center}
 #clock .c{display:inline-block;width:.3em;text-align:center;position:relative;top:-.06em}
-#hm{display:inline-block;font-size:12rem;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:200;line-height:1}
-#sec{display:inline-block;font-size:5.4rem;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:200;color:#cfc7b6;margin:0 0 0 1rem;line-height:1}
-#ampm{font-size:1.8rem;color:#9b917d;margin-top:.5rem;letter-spacing:.2rem}
-#foot{padding:.9rem 1.2rem;text-align:center;direction:rtl;font-size:1.5rem;color:#cfc7b6;min-height:1.6rem}
-#wx{margin-top:1.1rem;text-align:center;color:#cfc7b6;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;min-height:5rem}
-#wxnow{font-size:1.5rem;margin-bottom:.6rem;color:#f0e8d6}
+#hm{display:inline-block;font-size:13.5rem;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:200;line-height:1}
+#sec{display:inline-block;font-size:6rem;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:200;color:#eaf4fd;margin:0 0 0 1rem;line-height:1}
+#ampm{font-size:1.8rem;color:#d3e9fb;margin-top:.2rem;letter-spacing:.2rem}
+#foot{padding:.9rem 1.2rem;text-align:center;direction:rtl;font-size:1.5rem;color:#eaf4fd;min-height:1.6rem}
+#wx{margin-top:.6rem;text-align:center;color:#eaf4fd;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;min-height:5rem}
+#wxnow{font-size:1.5rem;margin-bottom:.6rem;color:#ffffff}
 #wxrow{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center}
-.wd{width:4.6rem;padding:.3rem 0;border-left:1px solid #3b352d}
+.wd{width:4.6rem;padding:.3rem 0;border-left:1px solid rgba(255,255,255,.4)}
 .wd:first-child{border-left:0}
-.wd .dn{font-size:1rem;color:#a99f8c}
+.wd .dn{font-size:1rem;color:#d3e9fb}
 .wd .wi{font-size:1.7rem;line-height:1.3}
 .wd .wt{font-size:1.05rem}
-.wd .wt span{color:#8f8676}
-.wxe{font-size:1rem;color:#7d7566}
+.wd .wt span{color:#c4e0f8}
+.wxe{font-size:1rem;color:#d3e9fb}
 #zbar{direction:rtl;display:-webkit-flex;display:flex;-webkit-justify-content:space-around;justify-content:space-around;padding:.6rem .5rem;margin-bottom:.9rem}
-.zc{text-align:center;-webkit-flex:1;flex:1;border-left:1px solid #3b352d}
+.zc{text-align:center;-webkit-flex:1;flex:1;border-left:1px solid rgba(255,255,255,.4)}
 .zc:last-child{border-left:0}
-.zn{font-size:1.25rem;color:#a99f8c}
-.zt{font-size:1.9rem;direction:ltr;color:#e8e0d0;margin-top:.15rem}
-.zc.next .zt,.zc.next .zn{color:#e3a93f}
+.zn{font-size:1.25rem;color:#d3e9fb}
+.zt{font-size:1.9rem;direction:ltr;color:#ffffff;margin-top:.15rem}
+.zc.next .zt,.zc.next .zn{color:#ffe27a}
 @media (orientation:portrait){
  #mid{-webkit-flex-direction:column;flex-direction:column}
  #clockbox{-webkit-order:-1;order:-1;margin-bottom:.8rem;-webkit-flex:0 0 auto;flex:0 0 auto;padding:1rem 0}
@@ -200,21 +200,30 @@ function tick(){var now=new Date(),t=now.getTime(),y=now.getFullYear(),m=now.get
  var h=now.getHours();$('hm').innerHTML=digits((h%12||12)+':'+pad(now.getMinutes()));$('sec').innerHTML=digits(pad(now.getSeconds()));$('ampm').textContent=h<12?'AM':'PM';
  var nx='',best=1e15,i,k;for(i=0;i<state.keys.length;i++){k=state.keys[i];if(z[k]>t&&z[k]<best){best=z[k];nx=k;}}
  if(nx!==lastNext){for(i=0;i<state.keys.length;i++){var e=$('z_'+state.keys[i]);if(e)e.className='zc'+(state.keys[i]===nx?' next':'');}lastNext=nx;}}
-function fit(){var w=window.innerWidth,hh=window.innerHeight,land=w>hh,s=land?Math.min(w/62,hh/38):Math.min(w/40,hh/62);document.documentElement.style.fontSize=Math.max(8,s)+'px';}
+function fit(){var w=window.innerWidth,hh=window.innerHeight,land=w>hh,s=land?Math.min(w/62,hh/46):Math.min(w/40,hh/62);document.documentElement.style.fontSize=Math.max(8,s)+'px';}
 fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300);});
 document.addEventListener('touchmove',function(e){e.preventDefault();},false);
 // ---- weather (Open-Meteo, free, no key). Change place/units here ----
 var WX={name:'Brooklyn',lat:40.6782,lon:-73.9442,unit:'fahrenheit',sym:'\u00B0F'};
 function wic(c){if(c===0)return '\u2600\uFE0F';if(c<=2)return '\u26C5';if(c===3)return '\u2601\uFE0F';if(c===45||c===48)return '\uD83C\uDF2B';if(c>=51&&c<=67)return '\uD83C\uDF27';if(c>=71&&c<=77||c===85||c===86)return '\u2744\uFE0F';if(c>=80&&c<=82)return '\uD83C\uDF26';if(c>=95)return '\u26C8';return '\u2601\uFE0F';}
 var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-function loadWx(){var x=new XMLHttpRequest(),u='https://api.open-meteo.com/v1/forecast?latitude='+WX.lat+'&longitude='+WX.lon+'&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit='+WX.unit+'&timezone=auto&forecast_days=5';
- x.open('GET',u,true);x.timeout=20000;
- x.onreadystatechange=function(){if(x.readyState!==4)return;
-  try{var j=JSON.parse(x.responseText),c=j.current,dl=j.daily,h='<div id="wxnow">'+WX.name+' &nbsp;'+Math.round(c.temperature_2m)+WX.sym+' '+wic(c.weather_code)+'</div><div id="wxrow">',i,p;
-   for(i=0;i<dl.time.length;i++){p=dl.time[i].split('-');h+='<div class="wd"><div class="dn">'+(i===0?'Today':DN[new Date(+p[0],+p[1]-1,+p[2]).getDay()])+'</div><div class="wi">'+wic(dl.weather_code[i])+'</div><div class="wt">'+Math.round(dl.temperature_2m_max[i])+'\u00B0 <span>'+Math.round(dl.temperature_2m_min[i])+'\u00B0</span></div></div>';}
-   $('wx').innerHTML=h+'</div>';setTimeout(loadWx,1200000);
-  }catch(e){if(!$('wxrow'))$('wx').innerHTML='<div class="wxe">Weather unavailable (code '+x.status+')</div>';setTimeout(loadWx,300000);}};
- x.send();}
+function get(u,ok,bad){var x=new XMLHttpRequest();x.open('GET',u,true);x.timeout=20000;x.onreadystatechange=function(){if(x.readyState!==4)return;if(x.status!==200){bad(x.status);return;}try{ok(JSON.parse(x.responseText));}catch(e){bad('parse');}};try{x.send();}catch(e){bad('send');}}
+function nic(t){t=t.toLowerCase();if(/thunder/.test(t))return '\u26C8';if(/snow|flurr|sleet|ice/.test(t))return '\u2744\uFE0F';if(/rain|shower|drizzle/.test(t))return '\uD83C\uDF27';if(/fog|haze|mist/.test(t))return '\uD83C\uDF2B';if(/partly|mostly sunny|few clouds/.test(t))return '\u26C5';if(/cloud|overcast/.test(t))return '\u2601\uFE0F';return '\u2600\uFE0F';}
+function showWx(cur,days){var h='<div id="wxnow">'+WX.name+' &nbsp;'+cur[0]+WX.sym+' '+cur[1]+'</div><div id="wxrow">',i;
+ for(i=0;i<days.length;i++)h+='<div class="wd"><div class="dn">'+days[i].n+'</div><div class="wi">'+days[i].i+'</div><div class="wt">'+days[i].hi+'\u00B0 <span>'+days[i].lo+'\u00B0</span></div></div>';
+ $('wx').innerHTML=h+'</div>';setTimeout(loadWx,1200000);}
+function nws(err1){var base='https://api.weather.gov/';
+ get(base+'points/'+WX.lat+','+WX.lon,function(j){get(j.properties.forecast,function(k){get(j.properties.forecastHourly,function(m){
+  var P=k.properties.periods,D={},order=[],i,p,dt;
+  for(i=0;i<P.length;i++){p=P[i];dt=p.startTime.substr(0,10);if(!D[dt]){D[dt]={hi:'\u2013',lo:'\u2013',i:nic(p.shortForecast)};order.push(dt);}
+   if(p.isDaytime){D[dt].hi=p.temperature;D[dt].i=nic(p.shortForecast);}else D[dt].lo=p.temperature;}
+  var days=[];for(i=0;i<order.length&&i<5;i++){var q=order[i].split('-');D[order[i]].n=i===0?'Today':DN[new Date(+q[0],+q[1]-1,+q[2]).getDay()];days.push(D[order[i]]);}
+  var c=m.properties.periods[0];showWx([c.temperature,nic(c.shortForecast)],days);
+ },function(e){fail(err1,e);});},function(e){fail(err1,e);});},function(e){fail(err1,e);});}
+function fail(a,b){$('wx').innerHTML='<div class="wxe">Weather unavailable (codes '+a+' / '+b+')</div>';setTimeout(loadWx,300000);}
+function loadWx(){var u='https://api.open-meteo.com/v1/forecast?latitude='+WX.lat+'&longitude='+WX.lon+'&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit='+WX.unit+'&timezone=auto&forecast_days=5';
+ get(u,function(j){var dl=j.daily,days=[],i,p;for(i=0;i<dl.time.length;i++){p=dl.time[i].split('-');days.push({n:i===0?'Today':DN[new Date(+p[0],+p[1]-1,+p[2]).getDay()],i:wic(dl.weather_code[i]),hi:Math.round(dl.temperature_2m_max[i]),lo:Math.round(dl.temperature_2m_min[i])});}
+  showWx([Math.round(j.current.temperature_2m),wic(j.current.weather_code)],days);},function(e){nws(e);});}
 loadWx();
 tick();setInterval(tick,500);
 })();
